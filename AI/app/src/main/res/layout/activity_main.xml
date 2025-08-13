@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="AI 助手控制台"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnStartService"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="启动前台服务" />
+
+        <Button
+            android:id="@+id/btnStopService"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="停止前台服务"
+            android:layout_marginTop="12dp" />
+
+        <Button
+            android:id="@+id/btnCheckOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="检查并授予悬浮窗权限"
+            android:layout_marginTop="12dp" />
+
+        <Button
+            android:id="@+id/btnToggleFloat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="显示/隐藏 小窗"
+            android:layout_marginTop="12dp" />
+
+    </LinearLayout>
+
+    <include
+        layout="@layout/view_chat_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+</LinearLayout>
