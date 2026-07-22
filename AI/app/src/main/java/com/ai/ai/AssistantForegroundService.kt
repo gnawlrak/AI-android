@@ -9,8 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
+import com.ai.ai.device.HttpDeviceServer
 
 class AssistantForegroundService : LifecycleService() {
 
@@ -20,6 +22,9 @@ class AssistantForegroundService : LifecycleService() {
     private lateinit var wakeManager: WakeManager
     private var voiceEngine: VoiceEngine? = null
 
+    // HTTP 设备控制服务（端口 8765），供 Linux 端 Agent 调用
+    private var httpServer: HttpDeviceServer? = null
+
     override fun onCreate() {
         super.onCreate()
         wakeManager = WakeManager(applicationContext)
@@ -28,6 +33,15 @@ class AssistantForegroundService : LifecycleService() {
         voiceEngine = VoiceEngine(applicationContext) {
             wakeManager.onVoiceWake()
         }.also { it.startHotwordListening() }
+
+        // 启动 HTTP 设备控制服务
+        try {
+            httpServer = HttpDeviceServer(applicationContext).also { it.startServer() }
+            Log.i("AssistantService", "HTTP 设备控制服务已启动于端口 ${HttpDeviceServer.PORT}")
+        } catch (e: Exception) {
+            Log.e("AssistantService", "HTTP 设备控制服务启动失败", e)
+            httpServer = null
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -38,6 +52,13 @@ class AssistantForegroundService : LifecycleService() {
         super.onDestroy()
         voiceEngine?.stopHotwordListening()
         voiceEngine = null
+        // 停止 HTTP 设备控制服务
+        try {
+            httpServer?.stopServer()
+        } catch (e: Exception) {
+            Log.e("AssistantService", "HTTP 设备控制服务停止失败", e)
+        }
+        httpServer = null
     }
 
     override fun onBind(intent: Intent): IBinder? {

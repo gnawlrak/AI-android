@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.TextUtils
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -17,6 +18,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.ai.ai.accessibility.AssistantAccessibilityService
 import com.ai.ai.chat.ChatAdapter
 import com.ai.ai.chat.ChatRepository
 
@@ -45,7 +47,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "已请求停止服务", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnCheckOverlay).setOnClickListener {
-            ensureOverlayPermissionIfNeeded(); requestRuntimePermissions()
+            ensureOverlayPermissionIfNeeded(); requestRuntimePermissions(); checkAccessibilityPermission()
         }
         findViewById<Button>(R.id.btnToggleFloat).setOnClickListener {
             if (floatingVisible) { windowManager.hideFloatingWindow(); floatingVisible = false }
@@ -97,5 +99,37 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, AssistantForegroundService::class.java)
         ContextCompat.startForegroundService(this, intent)
         Toast.makeText(this, "已请求启动服务", Toast.LENGTH_SHORT).show()
+    }
+
+    // 检查无障碍服务是否开启；未开启则弹 Toast 引导用户去无障碍设置页
+    private fun checkAccessibilityPermission(): Boolean {
+        val enabled = isAccessibilityServiceEnabled()
+        if (!enabled) {
+            Toast.makeText(this, "请开启 AI 助手无障碍服务以支持自动操作", Toast.LENGTH_LONG).show()
+            try {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } catch (e: Exception) {
+                Toast.makeText(this, "无法打开无障碍设置页", Toast.LENGTH_SHORT).show()
+            }
+        }
+        return enabled
+    }
+
+    // 查询系统设置，确认我们的无障碍服务是否已被启用
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val expected = "${packageName}/${AssistantAccessibilityService::class.java.name}"
+        val enabled = try {
+            Settings.Secure.getInt(contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
+        } catch (e: Exception) {
+            false
+        }
+        if (!enabled) return false
+        val list = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?: return false
+        val splitter = TextUtils.SimpleStringSplitter(':').apply { setString(list) }
+        while (splitter.hasNext()) {
+            if (splitter.next().equals(expected, ignoreCase = true)) return true
+        }
+        return false
     }
 }

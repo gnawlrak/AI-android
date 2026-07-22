@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">AI</string>
+    <string name="accessibility_service_desc">AI 助手无障碍服务，用于自动操作手机界面</string>
 </resources>

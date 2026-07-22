@@ -1,0 +1,38 @@
+---
+name: wechat_send
+description: 发送微信消息给指定联系人
+trigger_keywords: ["微信", "发消息", "wechat"]
+---
+# 步骤说明：变量 {{contact}} 和 {{message}} 由调用方通过 --var 注入
+# 注意：tap 坐标需按实际机型适配，此处为示意值
+- action: launch
+  package: "com.tencent.mm"
+- action: wait
+  ms: 2000
+# 点击搜索入口（部分版本是放大镜图标，可改用 tap_text text:"搜索"）
+- action: tap_text
+  text: "搜索"
+- action: wait
+  ms: 500
+- action: input
+  text: "{{contact}}"
+- action: wait
+  ms: 1000
+# 从搜索结果点击目标联系人
+- action: tap_text
+  text: "{{contact}}"
+- action: wait
+  ms: 1000
+# 点击底部输入框区域（坐标需按机型适配，1080x2400 示意）
+- action: tap
+  x: 540
+  y: 2000
+- action: input
+  text: "{{message}}"
+- action: wait
+  ms: 500
+- action: tap_text
+  text: "发送"
+# 断言消息已出现在聊天界面
+- action: assert_text
+  text: "{{message}}"

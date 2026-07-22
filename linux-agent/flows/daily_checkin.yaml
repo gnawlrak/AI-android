@@ -1,0 +1,23 @@
+---
+name: daily_checkin
+description: 每日签到打卡（虚构 App 示例）
+trigger_keywords: ["签到", "打卡", "checkin"]
+---
+# 某虚构签到 App 的确定性打卡流程
+- action: launch
+  package: "com.example.checkin"
+- action: wait
+  ms: 2000
+# 进入「我的」页面
+- action: tap_text
+  text: "我的"
+- action: wait
+  ms: 1000
+# 点击「签到」入口
+- action: tap_text
+  text: "签到"
+- action: wait
+  ms: 1500
+# 断言签到成功提示出现
+- action: assert_text
+  text: "签到成功"
